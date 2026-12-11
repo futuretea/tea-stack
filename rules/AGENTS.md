@@ -37,6 +37,6 @@ Scope and design rules:
 
 - **Small, clear changes**: Read relevant code -> minimal edit -> verify -> report concisely.
 - **Multi-file, contract, or risky changes**: Draft a one-page plan (`write-plan`) and align before editing.
-- **Independent review for critical changes**: For public interfaces, core logic, security/auth, or data integrity, run `review-code` in a **fresh session or independent sub-agent** from diff and source—never rely solely on self-review.
+- **Mandatory independent review**: `review-code` and `feature-ready` must run in a **fresh session or independent read-only sub-agent** (`code-reviewer`), never in the authoring context. Same-context self-review cannot issue `Pass` or `Ready`; if independent execution is unavailable, report `Blocked` / `Not Ready`.
 - **Scientific debugging and stop lines**: Reproduce first, form falsifiable hypotheses, isolate variables, and fix root causes (`debug`). If an approach fails twice, challenge shared assumptions before retrying; if repeated fixes stall, stop and present concrete options.
 - **Honest handoff**: Close delivery, debugging, or review tasks with what changed, how it was verified (with outcomes), and any unverified scope or known limits.

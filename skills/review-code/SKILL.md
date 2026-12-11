@@ -1,42 +1,43 @@
 ---
 name: review-code
-description: Use when reviewing a diff, PR, or critical change. Performs an independent, evidence-based P0/P1/P2 code review.
+description: Use when reviewing a diff, PR, or critical change. Performs a mandatory independent, evidence-based P0/P1/P2 code review.
 ---
 
 # Review Code
 
-Inspect code changes from an independent reviewer's perspective to catch real defects without nitpicking or hallucinating risks.
+Inspect changes independently to catch real defects without nitpicking or inventing risks.
 
-## Independence Rule
+## Independence Rule (Mandatory)
 
-- **Run this in a fresh session or independent sub-agent whenever possible**, rather than reviewing in the same context that authored the code.
-- Treat the actual `git diff`, source files, and test output as the only source of truth—do not trust an author's summary at face value.
+- **Producer != Reviewer**: Must run in a **fresh session or independent read-only sub-agent (`code-reviewer`)**, never in the authoring context. If already that reviewer, finish directly (no nested reviewer).
+- **No self-review pass**: If independent execution is unavailable, report observations honestly, but use verdict `Blocked (No Independent Review)`—never `Pass` or `Pass with Notes`.
+- Rely strictly on `git diff`, complete affected files, call sites, and test output—never an author's summary.
 
 ## Review Dimensions (Priority Order)
 
-1. **Correctness & Edge Cases**: Logic bugs, null/empty/zero values, off-by-one errors, swallowed errors, inconsistent state.
-2. **Contracts & Compatibility**: Broken callers, schema/serialization mismatches, changed error semantics, bypassed shared boundary primitives, or edits that make documented repo rules (`AGENTS.md`/`CLAUDE.md`) stale.
-3. **Security & Data Integrity**: Auth/permission gaps, injection vectors, secret/PII leaks, races, partial writes leaving dirty state.
-4. **Scope & Restraint**: Unrelated edits, speculative abstractions, unnecessary compatibility shims, over-defensive clutter.
-5. **Verification Quality**: Missing tests for critical paths/edge cases, or weakened assertions that mask regressions.
+1. **Correctness & Edge Cases**: Logic bugs, null/empty/zero bounds, off-by-one, swallowed errors, inconsistent state.
+2. **Contracts & Compatibility**: Broken callers, schema/serialization drift, changed error semantics, bypassed boundary primitives, or stale repo rules (`AGENTS.md`/`CLAUDE.md`).
+3. **Security & Data Integrity**: Auth/permission gaps, injection, secret/PII leaks, races, partial writes.
+4. **Scope & Restraint**: Unrelated edits, speculative abstractions, unnecessary shims, defensive clutter.
+5. **Verification Quality**: Missing critical/edge tests or weakened assertions masking regressions.
 
 ## Severity Rubric
 
-- **P0 (Blocker)**: Confirmed wrong behavior, data loss/corruption, security vulnerability, or broken public contract.
-- **P1 (Significant)**: Likely edge-case failure, meaningful performance regression, missing verification on a critical path, or severe maintainability hazard.
-- **P2 (Optional)**: Naming, readability, or minor cleanup suggestions (non-blocking).
+- **P0 (Blocker)**: Confirmed wrong behavior, data loss/corruption, security flaw, or broken public contract.
+- **P1 (Significant)**: Likely edge-case failure, real perf regression, missing critical verification, or severe maintainability hazard.
+- **P2 (Optional)**: Non-blocking clarity or minor cleanup.
 
 ## Evidence Discipline
 
-- **No evidence, no severity**: Every `P0` or `P1` must cite `path:line`, a concrete trigger path, and actual impact; prefer suggesting source-level simplification over downstream patches.
-- **Verify before claiming or dismissing**: Check callers and upstream code before flagging a bug, and do not dismiss an issue merely because it matches comments, a plan, or a "fail-closed" default if valid inputs break with no recovery path.
-- **Proportional probing**: Prioritize static reading of source and call sites; never build heavy probe harnesses for low-probability guesses, and run at most one minimal non-mutating reproduction per unresolved high-impact hypothesis (keeping any scratch files outside the repo and cleaning them up).
-- **Respect scope**: Put unverified suspicions under *Unverified Scope / Assumptions*, skip style nits on untouched legacy code, and label serious adjacent pre-existing bugs as *Out-of-scope pre-existing issue*.
+- **No evidence, no severity**: Every `P0`/`P1` must cite `path:line`, trigger path, and impact; prefer source-level simplification over downstream patches.
+- **Verify before claiming or dismissing**: Check callers first; never dismiss an issue solely because it matches comments, a plan, or a "fail-closed" default if valid inputs break with no recovery path.
+- **Proportional probing**: Read source and callers first; skip heavy probes for low-probability guesses, and run at most one minimal non-mutating reproduction per unresolved high-impact hypothesis (scratch outside the repo, cleaned up before reporting).
+- **Respect scope**: Put unverified suspicions under *Unverified Scope / Assumptions*, skip style nits on untouched code, and label serious adjacent bugs as *Out-of-scope pre-existing issue*.
 
 ## Output Format
 
 ```markdown
-## Review Verdict: <Pass | Pass with Notes | Request Changes>
+## Review Verdict: <Pass | Pass with Notes | Request Changes | Blocked (No Independent Review)>
 
 Scope reviewed: <branch / commit range / file list>
 
@@ -53,7 +54,7 @@ Scope reviewed: <branch / commit range / file list>
 - ...
 
 ### Unverified Scope / Assumptions
-- Checks not executed or hypotheses that could not be verified locally (or "None").
+- Checks not executed or hypotheses not verified locally (or "None").
 ```
 
-If there are no `P0`/`P1` findings, say so plainly—never invent issues to look thorough.
+If there are no `P0`/`P1` findings, say so plainly—never invent issues.

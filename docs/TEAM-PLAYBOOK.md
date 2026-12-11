@@ -15,7 +15,7 @@ Fixing this rarely requires heavier prompts. It requires **four engineering habi
 
 1. **High-signal, compact rules**: Document only what an agent cannot infer from code; keep instructions short enough to avoid context bloat and silent truncation.
 2. **Plan before editing**: Spending 3 minutes aligning on a one-page plan for cross-module work prevents rewriting 500 lines later.
-3. **Separate authoring from review (Producer != Reviewer)**: Run code review in a fresh session or independent sub-agent from raw diff and source.
+3. **Separate authoring from review (Producer != Reviewer)**: `review-code` and `feature-ready` must run in a fresh session or independent sub-agent from raw diff and source; same-context self-review cannot issue `Pass` or `Ready`.
 4. **Deterministic gates over prose**: Compilers, type checkers, linters, and tests are the enforcement layer—never rely on "looks good to me" prose.
 
 ---
@@ -56,7 +56,7 @@ Fixing this rarely requires heavier prompts. It requires **four engineering habi
 
 3. **Reviewing code in the same session that wrote it**
    - *Symptom*: The model rationalizes its own decisions and misses real edge cases.
-   - *Fix*: Always run `review-code` in a fresh session or independent sub-agent on critical changes.
+   - *Fix*: Always run `review-code` and `feature-ready` in a fresh session or independent sub-agent—same-context self-review cannot issue `Pass` or `Ready`.
 
 4. **Allowing drive-by refactors**
    - *Symptom*: Small bug fixes balloon into noisy diffs that hide regressions.

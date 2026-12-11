@@ -94,7 +94,7 @@ Task / Requirement
                                              review-code (fresh session / code-reviewer)
                                                    │
                                                    ▼
-                                             feature-ready (gates + PR summary)
+                                             feature-ready (fresh session / code-reviewer)
 ```
 
 ## What's Inside

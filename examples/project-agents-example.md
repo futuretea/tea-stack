@@ -39,4 +39,4 @@ pnpm run lint
 
 1. Run `write-plan` before changes touching both `src/domain/` and `src/http/` or adding migrations.
 2. Run typecheck, tests, and lint before handoff.
-3. Run an independent `review-code` pass on any billing or webhook change, then finish with `feature-ready`.
+3. Run `review-code` (on any billing or webhook change) and `feature-ready` in a fresh session or independent sub-agent (`code-reviewer`)—never rely on same-context self-review to pass.

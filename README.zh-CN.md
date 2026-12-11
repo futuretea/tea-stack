@@ -94,7 +94,7 @@ copilot plugin install futuretea/tea-stack
                                          review-code（独立会话 / code-reviewer）
                                                │
                                                ▼
-                                         feature-ready（门禁体检 + PR 摘要）
+                                         feature-ready（独立会话 / code-reviewer）
 ```
 
 ## 仓库内容
@@ -106,7 +106,7 @@ copilot plugin install futuretea/tea-stack
 | [`skills/debug/SKILL.md`](./skills/debug/SKILL.md) | 科学方法排障：复现 → 假说 → 控制变量取证 → 最小根因修复 |
 | [`skills/review-code/SKILL.md`](./skills/review-code/SKILL.md) | 独立视角、证据驱动的 `P0`/`P1`/`P2` 代码审查 |
 | [`skills/feature-ready/SKILL.md`](./skills/feature-ready/SKILL.md) | 提 PR / 交测前的交付体检与 PR 摘要草稿 |
-| [`agents/code-reviewer.md`](./agents/code-reviewer.md) | 只读独立代码审查 sub-agent 定义 |
+| [`agents/code-reviewer.md`](./agents/code-reviewer.md) | 只读独立审查员 sub-agent 定义（`review-code` / `feature-ready`） |
 | [`rules/AGENTS.md`](./rules/AGENTS.md) | 精简全局规则基线（~4 KB；Antigravity 插件自动加载，其余工具可按需合入） |
 | [`templates/PROJECT-AGENTS.md`](./templates/PROJECT-AGENTS.md) | 放到业务仓库根目录的 150 行内 `AGENTS.md` / `CLAUDE.md` 模板 |
 | [`examples/`](./examples/) | 填好的项目 `AGENTS.md` 样例 + 证据驱动 Review 输出样例 |
@@ -118,12 +118,12 @@ copilot plugin install futuretea/tea-stack
 |---|---|---|---|---|---|
 | **Claude Code** | [`.claude-plugin/plugin.json`](./.claude-plugin/plugin.json) + [marketplace](./.claude-plugin/marketplace.json) | 自动加载 | 自动加载（`agents/`） | 按需手动合入 | Skill description |
 | **Antigravity (`agy`)** | [`.antigravity-plugin/plugin.json`](./.antigravity-plugin/plugin.json) | 自动加载 | 自动加载（`agents/`） | 自动加载（`rules/`） | Skill description + 规则 |
-| **Codex** | [`.codex-plugin/plugin.json`](./.codex-plugin/plugin.json) + [marketplace](./.agents/plugins/marketplace.json) | 自动加载 | 新会话 / 原生子代理跑 `review-code` | 按需手动合入 | Skill description |
-| **Cursor** | [`.cursor-plugin/plugin.json`](./.cursor-plugin/plugin.json) + [marketplace](./.cursor-plugin/marketplace.json) | 自动加载 | 新会话 / 原生子代理跑 `review-code` | 按需手动合入 | Skill description |
+| **Codex** | [`.codex-plugin/plugin.json`](./.codex-plugin/plugin.json) + [marketplace](./.agents/plugins/marketplace.json) | 自动加载 | 新会话 / 原生子代理跑 `review-code` / `feature-ready` | 按需手动合入 | Skill description |
+| **Cursor** | [`.cursor-plugin/plugin.json`](./.cursor-plugin/plugin.json) + [marketplace](./.cursor-plugin/marketplace.json) | 自动加载 | 新会话 / 原生子代理跑 `review-code` / `feature-ready` | 按需手动合入 | Skill description |
 | **Kimi Code** | [`.kimi-plugin/plugin.json`](./.kimi-plugin/plugin.json) | 自动加载 | 自动加载（`agents/`） | 按需手动合入 | 自动加载（`sessionStart.skill`） |
 | **Qoder CLI (`qodercli`)** | [`.claude-plugin/plugin.json`](./.claude-plugin/plugin.json) + [marketplace](./.claude-plugin/marketplace.json) | 自动加载 | 自动加载（`agents/`） | 按需手动合入（`~/.qoder/AGENTS.md`） | Skill description |
 | **GitHub Copilot CLI (`copilot`)** | [`.claude-plugin/plugin.json`](./.claude-plugin/plugin.json) + [marketplace](./.claude-plugin/marketplace.json) | 自动加载 | 自动加载（`agents/`） | 按需手动合入（`~/.copilot/copilot-instructions.md`） | Skill description |
-| **DeepSeek Harness (`dsh`)** | 软链（`./install.sh --target dsh` / `agents`） | 自动加载（`~/.dsh/skills`、`~/.agents/skills`） | 新会话 / 原生子代理跑 `review-code` | 按需手动合入（`~/.dsh/AGENTS.md`） | Skill description |
+| **DeepSeek Harness (`dsh`)** | 软链（`./install.sh --target dsh` / `agents`） | 自动加载（`~/.dsh/skills`、`~/.agents/skills`） | 新会话 / 原生子代理跑 `review-code` / `feature-ready` | 按需手动合入（`~/.dsh/AGENTS.md`） | Skill description |
 
 ## 在具体项目中落地
 
