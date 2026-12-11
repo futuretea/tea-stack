@@ -2,7 +2,7 @@
 
 [English](./README.md) | [简体中文](./README.zh-CN.md)
 
-A **lightweight, low-token-tax workflow plugin** for **Claude Code**, **Codex**, **Antigravity (`agy`)**, **Cursor**, **Kimi Code**, **Qoder CLI (`qodercli`)**, **GitHub Copilot CLI (`copilot`)**, and **DeepSeek Harness (`dsh`)**.
+A **lightweight, low-token-tax workflow plugin** for **Claude Code**, **Codex**, **Antigravity (`agy`)**, **Cursor**, **Kimi Code**, **Qoder CLI (`qodercli`)**, **GitHub Copilot CLI (`copilot`)**, **DeepSeek Harness (`dsh`)**, and **Tea (`tea`)**.
 
 If heavyweight agent frameworks feel too rigid or burn too many tokens on routine work, `tea-stack` gives you the minimal production guardrails that actually prevent costly mistakes: **~4 KB of baseline rules, 5 focused skills, and a read-only independent code reviewer**.
 
@@ -11,7 +11,7 @@ If heavyweight agent frameworks feel too rigid or burn too many tokens on routin
 - **Low ceremony, proportional to risk**: Move straight to edits on clear small fixes; invoke structured planning and independent review only when changes cross modules or touch contracts.
 - **Low token tax, no silent truncation**: Compact rules (~4 KB) and small on-demand skills (~1.5–3 KB each) stay well below host context limits.
 - **Real independence on reviews**: Ships a dedicated read-only `code-reviewer` sub-agent so critical diffs are audited outside the authoring context.
-- **Native multi-tool packaging**: One clean repository supporting Claude Code, Codex, Antigravity, Cursor, Kimi Code, Qoder CLI, GitHub Copilot CLI, and DeepSeek Harness—plus a zero-magic fallback installer.
+- **Native multi-tool packaging**: One clean repository supporting Claude Code, Codex, Antigravity, Cursor, Kimi Code, Qoder CLI, GitHub Copilot CLI, DeepSeek Harness, and Tea—plus a zero-magic fallback installer.
 
 ## Install (10 Seconds)
 
@@ -62,12 +62,33 @@ copilot plugin install futuretea/tea-stack
 ```
 *(Symlinks skills into `${DSH_HOME:-~/.dsh}/skills`—or use `./install.sh --target agents` for shared `~/.agents/skills`; merge [`rules/AGENTS.md`](./rules/AGENTS.md) into `~/.dsh/AGENTS.md` as needed.)*
 
+### Tea (`tea`)
+Mount the repository read-only in `~/.tea/tea.config.json` (loads `rules/AGENTS.md`, all 5 `skills/`, and `agents/code-reviewer.md` with zero copying):
+```json
+{
+  "mounts": {
+    "packs": ["~/path/to/tea-stack"]
+  },
+  "subagents": {
+    "defaultCapability": "readonly",
+    "profiles": {
+      "code-reviewer": {
+        "capability": "readonly-shell",
+        "model": "<provider>/<model-id>",
+        "effort": "high"
+      }
+    }
+  }
+}
+```
+*(Or symlink skills only into `${TEA_HOME:-~/.tea}/skills` via `./install.sh --target tea`.)*
+
 ### Symlink Fallback (macOS / Linux — Any Agent)
 ```bash
 # Preview symlinks without modifying anything
 ./install.sh --target all --dry-run
 
-# Supported targets: claude | codex | agy | cursor | kimi | qodercli | copilot | dsh | agents | all
+# Supported targets: claude | codex | agy | cursor | kimi | qodercli | copilot | dsh | tea | agents | all
 ./install.sh --target kimi
 
 # Shared directory (auto-discovered by qodercli, copilot, and dsh; excluded from --target all)
@@ -124,6 +145,7 @@ Task / Requirement
 | **Qoder CLI (`qodercli`)** | [`.claude-plugin/plugin.json`](./.claude-plugin/plugin.json) + [marketplace](./.claude-plugin/marketplace.json) | Auto | Auto (`agents/`) | Manual merge (`~/.qoder/AGENTS.md`) | Skill description |
 | **GitHub Copilot CLI (`copilot`)** | [`.claude-plugin/plugin.json`](./.claude-plugin/plugin.json) + [marketplace](./.claude-plugin/marketplace.json) | Auto | Auto (`agents/`) | Manual merge (`~/.copilot/copilot-instructions.md`) | Skill description |
 | **DeepSeek Harness (`dsh`)** | Symlink (`./install.sh --target dsh` / `agents`) | Auto (`~/.dsh/skills`, `~/.agents/skills`) | Use fresh session / native sub-agent | Manual merge (`~/.dsh/AGENTS.md`) | Skill description |
+| **Tea (`tea`)** | `mounts.packs` in `tea.config.json` (or `./install.sh --target tea`) | Auto (`skills/`) | Auto (`agents/`, supports `readonly-shell` + dedicated model/effort) | Auto (`rules/`) | Skill description + rules + agent catalog |
 
 ## Adopting in a Repository
 

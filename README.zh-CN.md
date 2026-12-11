@@ -2,7 +2,7 @@
 
 [English](./README.md) | [简体中文](./README.zh-CN.md)
 
-一套面向 **Claude Code**、**Codex**、**Antigravity (`agy`)**、**Cursor**、**Kimi Code**、**Qoder CLI (`qodercli`)**、**GitHub Copilot CLI (`copilot`)** 和 **DeepSeek Harness (`dsh`)** 的**轻量、低 Token 税生产研发工作流插件**。
+一套面向 **Claude Code**、**Codex**、**Antigravity (`agy`)**、**Cursor**、**Kimi Code**、**Qoder CLI (`qodercli`)**、**GitHub Copilot CLI (`copilot`)**、**DeepSeek Harness (`dsh`)** 和 **Tea (`tea`)** 的**轻量、低 Token 税生产研发工作流插件**。
 
 如果你觉得重型 Agent 框架流程太繁琐、日常改动仪式感太重或 Token 消耗过高，`tea-stack` 只保留真正守住生产代码质量下限的最小闭环：**~4 KB 精简基线 + 5 个聚焦 Skill + 1 个只读独立审查员**，10 秒装完即可上手。
 
@@ -11,7 +11,7 @@
 - **按风险伸缩，低仪式感**：明确小改动直接做完验证；跨模块、改契约或高风险任务才启用计划与独立审查，不打断开发节奏。
 - **低 Token 税，不触发截断**：全局基线仅 ~4 KB，单个 Skill 仅 1.5–3 KB 按需加载，远离宿主规则截断红线。
 - **把“写与审隔离”做成开箱能力**：内置只读 `code-reviewer` sub-agent，让关键改动天然在独立上下文里做证据化 `P0`/`P1`/`P2` 审查。
-- **多端原生适配**：单个干净仓库同时支持 Claude Code、Codex、Antigravity、Cursor、Kimi Code、Qoder CLI、GitHub Copilot CLI 和 DeepSeek Harness，并附零副作用软链脚本兜底。
+- **多端原生适配**：单个干净仓库同时支持 Claude Code、Codex、Antigravity、Cursor、Kimi Code、Qoder CLI、GitHub Copilot CLI、DeepSeek Harness 和 Tea，并附零副作用软链脚本兜底。
 
 ## 10 秒快速安装
 
@@ -62,12 +62,33 @@ copilot plugin install futuretea/tea-stack
 ```
 *（将 Skills 软链到 `${DSH_HOME:-~/.dsh}/skills`，也支持共享目录 `~/.agents/skills`：`./install.sh --target agents`；全局规则可按需手动合入 `~/.dsh/AGENTS.md`。）*
 
+### Tea (`tea`)
+在 `~/.tea/tea.config.json` 中通过 `mounts.packs` 只读挂载本仓库（零复制自动加载 `rules/AGENTS.md`、5 个 `skills/` 与 `agents/code-reviewer.md`）：
+```json
+{
+  "mounts": {
+    "packs": ["~/path/to/tea-stack"]
+  },
+  "subagents": {
+    "defaultCapability": "readonly",
+    "profiles": {
+      "code-reviewer": {
+        "capability": "readonly-shell",
+        "model": "<provider>/<model-id>",
+        "effort": "high"
+      }
+    }
+  }
+}
+```
+*（或仅软链 Skills 到 `${TEA_HOME:-~/.tea}/skills`：`./install.sh --target tea`。）*
+
 ### 通用软链脚本（macOS / Linux — 任意 Agent）
 ```bash
 # 预览软链动作，不做任何修改
 ./install.sh --target all --dry-run
 
-# 支持目标：claude | codex | agy | cursor | kimi | qodercli | copilot | dsh | agents | all
+# 支持目标：claude | codex | agy | cursor | kimi | qodercli | copilot | dsh | tea | agents | all
 ./install.sh --target kimi
 
 # 共享目录（qodercli、copilot、dsh 均会自动加载；不包含在 --target all 内以避免重复发现）
@@ -124,6 +145,7 @@ copilot plugin install futuretea/tea-stack
 | **Qoder CLI (`qodercli`)** | [`.claude-plugin/plugin.json`](./.claude-plugin/plugin.json) + [marketplace](./.claude-plugin/marketplace.json) | 自动加载 | 自动加载（`agents/`） | 按需手动合入（`~/.qoder/AGENTS.md`） | Skill description |
 | **GitHub Copilot CLI (`copilot`)** | [`.claude-plugin/plugin.json`](./.claude-plugin/plugin.json) + [marketplace](./.claude-plugin/marketplace.json) | 自动加载 | 自动加载（`agents/`） | 按需手动合入（`~/.copilot/copilot-instructions.md`） | Skill description |
 | **DeepSeek Harness (`dsh`)** | 软链（`./install.sh --target dsh` / `agents`） | 自动加载（`~/.dsh/skills`、`~/.agents/skills`） | 新会话 / 原生子代理跑 `review-code` / `feature-ready` | 按需手动合入（`~/.dsh/AGENTS.md`） | Skill description |
+| **Tea (`tea`)** | `tea.config.json` `mounts.packs`（或 `./install.sh --target tea`） | 自动加载（`skills/`） | 自动加载（`agents/`，支持 `readonly-shell` 与独立模型/effort） | 自动加载（`rules/`） | Skill description + 规则 + Agent 目录 |
 
 ## 在具体项目中落地
 
