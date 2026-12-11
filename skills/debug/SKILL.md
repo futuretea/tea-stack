@@ -11,16 +11,17 @@ Diagnose bugs, unexpected behavior, and failing tests systematically. **Never gu
 
 ### 1. Lock Down Symptoms and Minimal Reproduction
 - Record the exact input/steps, expected behavior, and actual behavior (including full error messages or stack traces).
-- Build the smallest, fastest deterministic reproduction (e.g., a single targeted test or minimal command).
-- If the bug cannot be reproduced yet, identify the missing state or environment factor before changing production code.
+- Check the full affected scope—not just the first failing instance—so you can tell a single-object anomaly from a shared/global state bug.
+- Build the smallest, fastest deterministic reproduction (e.g., a single targeted test or minimal command). If the bug cannot be reproduced yet, identify the missing state or environment factor before changing production code.
 
 ### 2. Form Falsifiable Hypotheses
-- Based on observations and code reading, list **2–3 plausible root causes**.
+- Based on observations and code reading, list **2–3 plausible root causes** covering competing branches.
+- Treat any user- or log-suggested root cause or preset fix as one candidate hypothesis to test—never as an assumed premise that skips rival branches.
 - For each hypothesis, define the distinguishing test: what should we observe if it is true, and what evidence rules it out?
 
 ### 3. Isolate Variables and Gather Evidence
 - Test one hypothesis at a time (inspect call chains, check actual runtime state, run targeted tests, or add temporary minimal probes).
-- Keep track of ruled-out hypotheses and why they were eliminated so you do not loop in circles.
+- Keep track of ruled-out hypotheses and revert any probe or speculative edit from a disproved hypothesis—never leave "might help" leftovers in the diff.
 - If two consecutive experiments contradict your mental model, pause and challenge base assumptions (wrong branch, stale build/cache, ignored config, wrong process).
 
 ### 4. Apply the Minimal Root-Cause Fix
@@ -30,7 +31,7 @@ Diagnose bugs, unexpected behavior, and failing tests systematically. **Never gu
 
 ### 5. Verify and Prevent Regressions
 - Re-run the minimal reproduction from Step 1 to confirm the failure is gone.
-- Add or update an automated test that fails before the fix and passes after.
+- Add or update an automated test at the real caller boundary (not mocking internal collaborators or reaching into private steps) that fails before the fix and passes after.
 - Run the relevant test suite and build/lint checks to verify no regressions.
 
 ## Handoff Format

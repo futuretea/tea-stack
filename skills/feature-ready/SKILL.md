@@ -16,14 +16,16 @@ Perform a structured, honest readiness check before opening a PR, handing off to
   - Leftover debug logs, commented-out dead code, or untracked scratch files
   - Secrets, tokens, machine-specific absolute paths, or sensitive fixture data
 
-### 2. Deterministic Gates
+### 2. Deterministic Gates and Runtime Check
 - Run the repository's build, test, and lint commands directly—do not report "should pass" from memory.
 - Record each command and its actual result. If a gate cannot run locally due to environment limits, mark it `Not Run` with the exact reason.
+- If a repo-wide gate fails due to unrelated pre-existing debt, separate current-branch regressions from baseline failures—do not silently expand scope or skip the check.
+- For changes with a runtime surface, verify observable behavior directly; for docs-, types-, or tests-only changes, mark runtime check `N/A` with a one-line reason.
 
 ### 3. Risk Surface Check
 Verify whether the change touches any of the following, and note the safeguard if so:
-- Public APIs, exported types, serialized formats, or config keys (backward compatibility & docs)
-- Persistent storage / schema migrations (migration & rollback path)
+- Public APIs, exported types, serialized formats, config keys, or documented repo commands/paths in `AGENTS.md` (compatibility & doc sync)
+- Persistent storage / schema migrations (migration & executable rollback path)
 - Authentication, authorization, or sensitive data handling
 - Shared utilities or cross-module primitives (call-site audit)
 
@@ -41,6 +43,7 @@ Verify whether the change touches any of the following, and note the safeguard i
 - Build: <Pass / Fail / Not Run> (`<command>`)
 - Test: <Pass / Fail / Not Run> (`<command>` — summary)
 - Lint: <Pass / Fail / Not Run> (`<command>`)
+- Runtime: <Pass / Fail / Not Run / N/A> (`<observation or skip reason>`)
 
 ### 2. Blockers and Caveats
 - Blockers (required if Not Ready): ...

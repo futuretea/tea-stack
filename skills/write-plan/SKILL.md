@@ -20,14 +20,15 @@ Skip this skill for small, obvious, single-spot edits.
 1. **Read before designing**
    - Inspect directly relevant source files, types, call sites, and tests.
    - Never invent file paths, symbols, or existing behavior without reading them first.
-2. **Define scope and open decisions**
-   - State both **Goals** and explicit **Non-Goals**.
-   - Surface any ambiguity affecting external contracts, compatibility, or value trade-offs with options and a recommendation.
+2. **Define scope, boundaries, and open decisions**
+   - State both **Goals** and explicit **Non-Goals**, and label optional extras as assumptions rather than mandatory gates.
+   - Replace internal-only code directly; when touching public APIs, user-facing entrypoints, or persistent fields with no documented compatibility policy, ask the human instead of guessing whether to add shims or break callers.
+   - Surface value trade-offs with concrete options and a recommendation.
 3. **Slice into verifiable steps**
-   - Order steps so each slice can be built or tested incrementally.
-   - Prefer minimal edits and existing abstractions over speculative refactors.
+   - Prefer boundary parsing, narrow types, or a single safe entrypoint over scattered inner checks. If a design keeps growing patches or edge-case glue, simplify commitments or switch approaches rather than locking in a brittle plan.
+   - Order steps so each slice can be built or tested incrementally; prefer minimal edits and existing abstractions over speculative refactors.
 4. **Specify deterministic verification**
-   - List exact build/lint/test commands, key test cases (happy path, boundaries, failures), and any required runtime check.
+   - List exact build/lint/test commands and right-sized tests (unit tests for local deterministic logic, integration/E2E for end-to-end flows; skip brittle mock tests for glue code), plus any required runtime check.
 
 ## Output Template
 

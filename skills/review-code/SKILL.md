@@ -15,7 +15,7 @@ Inspect code changes from an independent reviewer's perspective to catch real de
 ## Review Dimensions (Priority Order)
 
 1. **Correctness & Edge Cases**: Logic bugs, null/empty/zero values, off-by-one errors, swallowed errors, inconsistent state.
-2. **Contracts & Compatibility**: Broken callers, schema/serialization mismatches, changed error semantics, config drift.
+2. **Contracts & Compatibility**: Broken callers, schema/serialization mismatches, changed error semantics, bypassed shared boundary primitives, or edits that make documented repo rules (`AGENTS.md`/`CLAUDE.md`) stale.
 3. **Security & Data Integrity**: Auth/permission gaps, injection vectors, secret/PII leaks, races, partial writes leaving dirty state.
 4. **Scope & Restraint**: Unrelated edits, speculative abstractions, unnecessary compatibility shims, over-defensive clutter.
 5. **Verification Quality**: Missing tests for critical paths/edge cases, or weakened assertions that mask regressions.
@@ -28,9 +28,10 @@ Inspect code changes from an independent reviewer's perspective to catch real de
 
 ## Evidence Discipline
 
-- **No evidence, no severity**: Every `P0` or `P1` must include `path:line`, a concrete trigger path, and the actual impact.
-- **Verify before claiming**: Before flagging a broken caller or missing guard, check the callers and upstream code. If you cannot verify a suspicion in the current environment, place it under *Unverified / Assumptions* rather than assigning `P0`/`P1`.
-- **Respect scope**: Do not flood the report with `P2` style nits on untouched legacy code. If you spot a serious pre-existing defect adjacent to the diff, label it clearly as *Out-of-scope pre-existing issue*.
+- **No evidence, no severity**: Every `P0` or `P1` must cite `path:line`, a concrete trigger path, and actual impact; prefer suggesting source-level simplification over downstream patches.
+- **Verify before claiming or dismissing**: Check callers and upstream code before flagging a bug, and do not dismiss an issue merely because it matches comments, a plan, or a "fail-closed" default if valid inputs break with no recovery path.
+- **Proportional probing**: Prioritize static reading of source and call sites; never build heavy probe harnesses for low-probability guesses, and run at most one minimal non-mutating reproduction per unresolved high-impact hypothesis (keeping any scratch files outside the repo and cleaning them up).
+- **Respect scope**: Put unverified suspicions under *Unverified Scope / Assumptions*, skip style nits on untouched legacy code, and label serious adjacent pre-existing bugs as *Out-of-scope pre-existing issue*.
 
 ## Output Format
 
