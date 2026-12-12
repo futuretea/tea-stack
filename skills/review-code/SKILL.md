@@ -5,13 +5,13 @@ description: Use when reviewing a diff, PR, or critical change. Performs a manda
 
 # Review Code
 
-Inspect changes independently to catch real defects without nitpicking or inventing risks.
+Inspect changes independently to catch real defects without nitpicking.
 
 ## Independence Rule (Mandatory)
 
-- **Producer != Reviewer**: Must run in a **fresh session or independent read-only sub-agent (`code-reviewer`)**, never in the authoring context. If already that reviewer, finish directly (no nested reviewer).
-- **No self-review pass**: If independent execution is unavailable, report observations honestly, but use verdict `Blocked (No Independent Review)`—never `Pass` or `Pass with Notes`.
-- Rely strictly on `git diff`, complete affected files, call sites, and test output—never an author's summary.
+- **Producer != Reviewer**: Run in a **fresh session or independent read-only sub-agent (`code-reviewer`)**, never the authoring context. If already that reviewer, finish directly (no nested reviewer).
+- **Fail closed on missing coverage**: Never return `Pass` or `Pass with Notes` if independent execution is unavailable (`Blocked (No Independent Review)`), or if runtime/model policy refuses/skips vulnerability judgment on security-touching code (`Blocked (Security Review Unavailable)`).
+- Rely strictly on `git diff`, complete affected files, callers, and test output—never an author's summary.
 
 ## Review Dimensions (Priority Order)
 
@@ -24,20 +24,20 @@ Inspect changes independently to catch real defects without nitpicking or invent
 ## Severity Rubric
 
 - **P0 (Blocker)**: Confirmed wrong behavior, data loss/corruption, security flaw, or broken public contract.
-- **P1 (Significant)**: Likely edge-case failure, real perf regression, missing critical verification, or severe maintainability hazard.
-- **P2 (Optional)**: Non-blocking clarity or minor cleanup.
+- **P1 (Significant)**: Likely edge-case failure, perf regression, missing critical tests, or severe maintainability hazard.
+- **P2 (Optional)**: Clarity, minor cleanup, or literal doc/comment counterexamples outside the realistic threat model (excluding boundary-primitive bypasses or broken public contracts).
 
 ## Evidence Discipline
 
-- **No evidence, no severity**: Every `P0`/`P1` must cite `path:line`, trigger path, and impact; prefer source-level simplification over downstream patches.
-- **Verify before claiming or dismissing**: Check callers first; never dismiss an issue solely because it matches comments, a plan, or a "fail-closed" default if valid inputs break with no recovery path.
-- **Proportional probing**: Read source and callers first; skip heavy probes for low-probability guesses, and run at most one minimal non-mutating reproduction per unresolved high-impact hypothesis (scratch outside the repo, cleaned up before reporting).
-- **Respect scope**: Put unverified suspicions under *Unverified Scope / Assumptions*, skip style nits on untouched code, and label serious adjacent bugs as *Out-of-scope pre-existing issue*.
+- **No evidence, no severity**: Every `P0`/`P1` needs `path:line`, trigger path, and impact; prefer source-level fixes over downstream patches.
+- **Verify before claiming or dismissing**: Check callers first; never dismiss an issue solely for matching comments, a plan, or fail-closed defaults if valid inputs lack a recovery path.
+- **Horizontal before vertical**: Trace callers, tests, scripts, and config/env consumers first. Inspect stdlib/dependency internals or run at most one minimal non-mutating repro (outside repo, cleaned up) only when a realistic path decides `P0`/`P1`; cap deep dives at 2 passes, list unproven risks under *Unverified Scope / Assumptions*, and never silently downgrade high-suspicion security gaps.
+- **Respect scope**: Skip style nits on untouched code, and label serious adjacent bugs *Out-of-scope pre-existing issue*.
 
 ## Output Format
 
 ```markdown
-## Review Verdict: <Pass | Pass with Notes | Request Changes | Blocked (No Independent Review)>
+## Review Verdict: <Pass | Pass with Notes | Request Changes | Blocked (No Independent Review | Security Review Unavailable)>
 
 Scope reviewed: <branch / commit range / file list>
 
@@ -54,7 +54,7 @@ Scope reviewed: <branch / commit range / file list>
 - ...
 
 ### Unverified Scope / Assumptions
-- Checks not executed or hypotheses not verified locally (or "None").
+- Unrun checks, policy-skipped security surfaces, or unverified hypotheses (or "None").
 ```
 
 If there are no `P0`/`P1` findings, say so plainly—never invent issues.

@@ -9,8 +9,8 @@ Perform an independent, honest readiness check before opening a PR, handing off 
 
 ## Independence Rule (Mandatory)
 
-- **Producer != Reviewer**: `feature-ready` must run in a **fresh session or independent read-only sub-agent (`code-reviewer`)**, never in the authoring context. If you are already that independent reviewer, complete the readiness check directly without spawning a nested reviewer.
-- **No self-review Ready**: If independent execution is unavailable, report findings honestly, but set the verdict to `Not Ready` (never `Ready` or `Ready with Caveats`) with `missing independent execution` under Blockers.
+- **Producer != Reviewer**: Run `feature-ready` in a **fresh session or independent read-only sub-agent (`code-reviewer`)**, never the authoring context. If already that reviewer, finish directly (no nested reviewer).
+- **Fail closed on missing coverage**: If independent execution is unavailable, or runtime/model policy refuses/skips vulnerability judgment on security-touching code, set the verdict to `Not Ready` (never `Ready` or `Ready with Caveats`) and list the gap under Blockers.
 
 ## Checklist
 
@@ -38,7 +38,7 @@ Verify whether the change touches any of the following, and note the safeguard i
 - Confirm this `feature-ready` check ran independently; for medium/high-risk or multi-file changes, also verify the caller-supplied independent `review-code` verdict and findings:
   - All `P0` blockers resolved
   - Any deferred `P1` items explicitly documented with rationale
-  - Missing required independent execution or review evidence requires `Not Ready` (never `Ready` or `Ready with Caveats`)
+  - Missing independent execution, required review evidence, policy-skipped security judgment, or a `Blocked (...)` `review-code` verdict requires `Not Ready` (never `Ready` or `Ready with Caveats`)
 
 ### 5. Verdict and PR Summary Draft
 
