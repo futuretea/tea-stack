@@ -21,12 +21,13 @@ Skip this skill for small, obvious, single-spot edits.
    - Inspect directly relevant source files, types, call sites, and tests.
    - Never invent file paths, symbols, or existing behavior without reading them first.
 2. **Define scope, boundaries, and open decisions**
-   - State both **Goals** and explicit **Non-Goals**, and label optional extras as assumptions rather than mandatory gates.
-   - Replace internal-only code directly; when touching public APIs, user-facing entrypoints, or persistent fields with no documented compatibility policy, ask the human instead of guessing whether to add shims or break callers.
+   - State **Goals** and **Non-Goals**, separating external boundaries (goals, contracts, safety baselines) from revisable self-selected choices. Ask whether skipping, doing less, deferring, or switching beats building, counting complexity shifted to callers or ops.
+   - Replace internal-only code directly; when touching public APIs, user-facing entrypoints, or persistent fields without a documented compatibility policy, ask the human instead of guessing.
    - Surface value trade-offs with concrete options and a recommendation.
 3. **Slice into verifiable steps**
-   - Prefer boundary parsing, narrow types, or a single safe entrypoint over scattered inner checks. If a design keeps growing patches or edge-case glue, simplify commitments or switch approaches rather than locking in a brittle plan.
-   - Order steps so each slice can be built or tested incrementally; prefer minimal edits and existing abstractions over speculative refactors.
+   - For nontrivial state transitions, cross-entity invariants, or async/concurrent writes, challenge whether the model can be simplified from first principles before adding locks, retries, or compensation state.
+   - Prefer boundary parsing, narrow types, or one safe entrypoint over scattered inner checks. If a design keeps growing patches, cut commitments or switch approaches rather than locking in a brittle plan.
+   - Order steps so each slice builds or tests incrementally; prefer minimal edits and existing abstractions over speculative refactors.
 4. **Specify deterministic verification**
    - List exact build/lint/test commands and right-sized tests (unit tests for local deterministic logic, integration/E2E for end-to-end flows; skip brittle mock tests for glue code), plus any required runtime check.
 
