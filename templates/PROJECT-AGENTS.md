@@ -25,6 +25,8 @@ Push formatting, import order, and style rules to linters/CI instead of prose.
 # Unit / targeted tests (run affected scope during iteration, full suite before handoff)
 <test-command>
 
+# If configured, list the scoped static check and mark it required or optional.
+
 # Lint / static checks
 <lint-command>
 ```
@@ -45,5 +47,5 @@ Push formatting, import order, and style rules to linters/CI instead of prose.
 ## 5. Working Agreement
 
 1. For multi-file or contract changes, draft a brief plan (`write-plan`) before coding.
-2. Run the commands in Section 2 before finishing; report any check that could not run.
+2. Run all required commands in Section 2 before finishing. Report any required check that could not run.
 3. Run `review-code` and `feature-ready` in a fresh session or independent sub-agent (`code-reviewer`)—never rely on same-context self-review to pass.
