@@ -33,7 +33,7 @@ Record safeguards for affected surfaces:
 - Shared utilities or cross-module primitives (call-site audit)
 
 ### 4. Independent Review Status
-- Reuse verified evidence from optional checks on the same revision and scope. Flag material gaps.
+- For optional checks (including mutation tests), reuse only verified results for the same revision and scope. Flag material gaps.
 - Confirm this `feature-ready` check ran independently; for medium/high-risk or multi-file changes, also verify the caller-supplied independent `review-code` verdict and findings:
   - All `P0` blockers resolved
   - Any deferred `P1` items explicitly documented with rationale

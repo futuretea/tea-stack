@@ -118,6 +118,16 @@ Task / Requirement
                                              feature-ready (fresh session / code-reviewer)
 ```
 
+### Optional mutation testing
+
+In `review-code`, try the smallest counterexample first. If you still doubt whether a test would catch a critical error, such as a missing guard, consider a targeted mutation test. Use project tools or a matching installed skill only in a trusted, authorized, isolated job. Read-only reviewers can only reuse verified results for the same revision and scope.
+
+For Go or TypeScript, you can install [`tea-guard`](https://github.com/futuretea/tea-guard) separately if your agent doesn't already provide it.
+
+```bash
+npx skills add futuretea/tea-guard --skill tea-guard -g
+```
+
 ## What's Inside
 
 | Path | Purpose |

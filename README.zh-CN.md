@@ -118,6 +118,16 @@ copilot plugin install futuretea/tea-stack
                                          feature-ready（独立会话 / code-reviewer）
 ```
 
+### 可选的变异测试
+
+`review-code` 先尝试最小反例。若仍无法确定测试能否发现关键错误（如遗漏边界检查），可在可信、已授权的隔离任务中，使用项目工具或已安装的对应语言 Skill 做定向变异测试。只读审查员只能复用同一版本、同一范围内已核实的结果。
+
+对于 Go 或 TypeScript 项目，若宿主尚未提供 [`tea-guard`](https://github.com/futuretea/tea-guard)，可单独安装。
+
+```bash
+npx skills add futuretea/tea-guard --skill tea-guard -g
+```
+
 ## 仓库内容
 
 | 路径 | 用途 |
