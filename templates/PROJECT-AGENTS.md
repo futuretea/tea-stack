@@ -19,16 +19,19 @@ Push formatting, import order, and style rules to linters/CI instead of prose.
 ## 2. Verification Commands
 
 ```bash
+# Required by default; mark non-blocking or scoped checks as optional.
+
 # Build / typecheck
 <build-or-typecheck-command>
 
 # Unit / targeted tests (run affected scope during iteration, full suite before handoff)
 <test-command>
 
-# If configured, list the scoped static check and mark it required or optional.
-
 # Lint / static checks
 <lint-command>
+
+# Optional / scoped checks (e.g., architecture or targeted mutation checks)
+# <optional-check-command>  # optional
 ```
 
 ## 3. Invariants and Guardrails
